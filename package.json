@@ -1,0 +1,33 @@
+{
+  "name": "desktop-automation-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local MCP server for OS-level mouse, keyboard, and screen on Windows",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/main.js",
+    "test": "vitest run"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "mcp",
+    "desktop-automation",
+    "windows"
+  ],
+  "license": "MIT",
+    "dependencies": {
+        "@modelcontextprotocol/sdk": "^1.29.0",
+        "jimp": "^1.6.0",
+        "koffi": "^2.11.0",
+    "screenshot-desktop": "^1.15.1",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.3",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.6"
+  }
+}

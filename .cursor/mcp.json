@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "desktop-automation": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${workspaceFolder}/dist/main.js"],
+      "env": {
+        "DESKTOP_AUTOMATION_ENABLED": "1",
+        "DESKTOP_AUTOMATION_HUMAN_LIKE": "1"
+      }
+    }
+  }
+}
