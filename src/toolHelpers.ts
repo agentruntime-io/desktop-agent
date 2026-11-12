@@ -36,6 +36,37 @@ export function okToolOutput<S extends z.ZodType>(schema: S, data: unknown) {
     };
 }
 
+const OMITTED = '<omitted: returned as MCP image content block>';
+
+type ContentBlock = { type: 'text'; text: string } | { type: 'image'; data: string; mimeType: string };
+
+/** Find a screenshot payload either at the top level or under `screenshot`. */
+function findImage(s: Record<string, unknown> | undefined): { data: string; mimeType: string } | null {
+    if (!s) return null;
+    const candidates = [s, s['screenshot'] as Record<string, unknown> | undefined];
+    for (const c of candidates) {
+        if (c && typeof c['dataBase64'] === 'string' && (c['dataBase64'] as string).length > 0) {
+            return { data: c['dataBase64'] as string, mimeType: String(c['mimeType'] ?? 'image/png') };
+        }
+    }
+    return null;
+}
+
+/**
+ * Screenshots: return a real MCP image content block so vision clients can see the picture, and keep the
+ * text block small (base64 replaced by a marker). structuredContent is untouched and still carries
+ * dataBase64 for programmatic consumers and session logs. The text block stays first (content[0]) because
+ * the runtime reads it.
+ */
+export function withImageBlock<T extends { content: Array<{ type: 'text'; text: string }>; structuredContent?: Record<string, unknown>; isError?: true }>(
+    result: T
+): Omit<T, 'content'> & { content: ContentBlock[] } {
+    const image = result.isError ? null : findImage(result.structuredContent);
+    if (!image) return result as Omit<T, 'content'> & { content: ContentBlock[] };
+    const text = (result.content[0]?.text ?? '').split(image.data).join(OMITTED);
+    return { ...result, content: [{ type: 'text', text }, { type: 'image', data: image.data, mimeType: image.mimeType }] };
+}
+
 export function disabledError(): ReturnType<typeof structuredError> {
     return structuredError({
         error: 'disabled',

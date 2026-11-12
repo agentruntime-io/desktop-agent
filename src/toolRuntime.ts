@@ -10,13 +10,13 @@ import {
     waitBeforeHumanAct,
     type HumanPaceState
 } from './humanLike.js';
-import { disabledError, errFromException, okToolOutput, withSessionFields } from './toolHelpers.js';
+import { disabledError, errFromException, okToolOutput, withImageBlock, withSessionFields } from './toolHelpers.js';
 import { SessionOpenOutput, SessionResumeOutput } from './toolSchemas.js';
 
 const DEFAULT_SESSION = 'default';
 
 export type ToolResult = {
-    content: Array<{ type: 'text'; text: string }>;
+    content: Array<{ type: 'text'; text: string } | { type: 'image'; data: string; mimeType: string }>;
     structuredContent?: Record<string, unknown>;
     isError?: true;
 };
@@ -117,7 +117,7 @@ export class ToolRuntime {
         if (result.isError) return result;
 
         let structured = result.structuredContent as Record<string, unknown> | undefined;
-        let text = result.content[0]?.text ?? '';
+        let text = (result.content[0] as { text?: string } | undefined)?.text ?? '';
 
         if (!structured) {
             try {
@@ -134,11 +134,11 @@ export class ToolRuntime {
             text = JSON.stringify(structured, null, 2);
         }
 
-        return {
+        return withImageBlock({
             ...result,
             content: [{ type: 'text', text }],
             structuredContent: structured
-        };
+        });
     }
 
     registerSessionTools(mcp: McpServer, platformName: string): void {

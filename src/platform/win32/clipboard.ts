@@ -15,12 +15,21 @@ export function setClipboardText(text: string): void {
     );
 }
 
-/** Read clipboard text via PowerShell. */
+/**
+ * Read clipboard text via PowerShell. The text is round-tripped through base64 because PowerShell writes
+ * stdout in the console code page (non-ASCII text such as "é世界" comes back as "?") and appends a newline.
+ */
 export function getClipboardText(): string {
     const out = execFileSync(
         'powershell',
-        ['-NoProfile', '-NonInteractive', '-Command', 'Get-Clipboard -Raw'],
+        [
+            '-NoProfile',
+            '-NonInteractive',
+            '-Command',
+            '$t = Get-Clipboard -Raw; if ($null -eq $t) { $t = "" }; ' +
+                '[Console]::Out.Write([System.Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($t)))'
+        ],
         { encoding: 'utf8', windowsHide: true, timeout: 10_000 }
     );
-    return out ?? '';
+    return Buffer.from((out ?? '').trim(), 'base64').toString('utf8');
 }

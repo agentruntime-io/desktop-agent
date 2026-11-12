@@ -45,7 +45,7 @@ const INPUT = koffi.struct('INPUT', {
 });
 
 const SendInput = user32.func('unsigned int __stdcall SendInput(unsigned int nInputs, INPUT *pInputs, int cbSize)');
-const GetCursorPos = user32.func('bool __stdcall GetCursorPos(POINT *lpPoint)');
+const GetCursorPos = user32.func('bool __stdcall GetCursorPos(_Out_ POINT *lpPoint)');
 
 const GetSystemMetrics = user32.func('int __stdcall GetSystemMetrics(int nIndex)');
 

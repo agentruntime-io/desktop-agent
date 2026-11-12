@@ -13,9 +13,9 @@ const SetForegroundWindow = user32.func('bool __stdcall SetForegroundWindow(intp
 const IsIconic = user32.func('bool __stdcall IsIconic(intptr_t hWnd)');
 const ShowWindow = user32.func('bool __stdcall ShowWindow(intptr_t hWnd, int nCmdShow)');
 const GetForegroundWindow = user32.func('intptr_t __stdcall GetForegroundWindow()');
-const GetWindowRect = user32.func('bool __stdcall GetWindowRect(intptr_t hWnd, RECT *lpRect)');
-const GetClientRect = user32.func('bool __stdcall GetClientRect(intptr_t hWnd, RECT *lpRect)');
-const ClientToScreen = user32.func('bool __stdcall ClientToScreen(intptr_t hWnd, POINT *lpPoint)');
+const GetWindowRect = user32.func('bool __stdcall GetWindowRect(intptr_t hWnd, _Out_ RECT *lpRect)');
+const GetClientRect = user32.func('bool __stdcall GetClientRect(intptr_t hWnd, _Out_ RECT *lpRect)');
+const ClientToScreen = user32.func('bool __stdcall ClientToScreen(intptr_t hWnd, _Inout_ POINT *lpPoint)');
 const GetWindowThreadProcessId = user32.func(
     'uint32 __stdcall GetWindowThreadProcessId(intptr_t hWnd, uint32 *lpdwProcessId)'
 );
