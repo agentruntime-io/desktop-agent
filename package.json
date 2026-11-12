@@ -1,6 +1,6 @@
 {
   "name": "@agentruntime-labs/desktop-agent",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Windows desktop MCP server — CLI to wire Cursor and Claude Desktop",
   "bin": {
