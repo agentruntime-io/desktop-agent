@@ -4,9 +4,10 @@
   "type": "module",
   "description": "Windows desktop MCP server — CLI to wire Cursor and Claude Desktop",
   "bin": {
-    "desktop-agent": "./cli/main.mjs"
+    "desktop-agent": "bin/desktop-agent.js"
   },
   "files": [
+    "bin",
     "cli",
     "dist",
     "README.md"
