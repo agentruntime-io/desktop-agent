@@ -1,13 +1,25 @@
 {
-  "name": "desktop-automation-server",
+  "name": "@agentruntime-labs/desktop-agent",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
-  "description": "Local MCP server for OS-level mouse, keyboard, and screen on Windows",
+  "description": "Windows desktop MCP server — CLI to wire Cursor and Claude Desktop",
+  "bin": {
+    "desktop-agent": "./cli/main.mjs"
+  },
+  "files": [
+    "cli",
+    "dist",
+    "README.md"
+  ],
   "scripts": {
     "build": "tsc",
+    "prepublishOnly": "npm run build",
     "start": "node dist/main.js",
-    "test": "vitest run"
+    "test": "vitest run",
+    "doctor": "node ./cli/main.mjs doctor"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "engines": {
     "node": ">=18"

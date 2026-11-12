@@ -1,0 +1,6 @@
+src
+docs
+.git
+.github
+*.test.ts
+tsconfig.json

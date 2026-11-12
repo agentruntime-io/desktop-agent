@@ -13,14 +13,25 @@ Use with **[browser-agent](https://github.com/agentruntime-io/browser-agent)** w
 - Node.js 18+
 - Cursor (or any MCP host)
 
-## Setup
+## Install CLI (Cursor / Claude)
 
 ```bash
 npm install
 npm run build
+desktop-agent install
 ```
 
-Add to `.cursor/mcp.json` (already wired in this repo):
+Published:
+
+```bash
+npx @agentruntime-labs/desktop-agent install
+```
+
+Commands: `install`, `uninstall`, `doctor` (`desktop-agent install --help`).
+
+## Manual MCP config (optional)
+
+Add to `.cursor/mcp.json` (or use the CLI above):
 
 ```json
 "desktop-automation": {
