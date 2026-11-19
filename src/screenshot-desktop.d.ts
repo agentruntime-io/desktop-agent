@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 declare module 'screenshot-desktop' {
     type ScreenshotOptions = {
         format?: 'png' | 'jpg';

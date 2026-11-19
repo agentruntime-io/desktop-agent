@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import koffi from 'koffi';
 import { humanMoveSteps, humanTypeDelayMs, sleep } from '../../humanLike.js';
 import { POINT, user32 } from './ffi.js';

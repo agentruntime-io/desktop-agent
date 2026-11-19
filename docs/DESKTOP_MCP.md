@@ -32,7 +32,7 @@ Win32 stdio MCP: **real** mouse, keyboard, clipboard, screenshots. Repo: [deskto
 | `desktop_focus_window`, `desktop_list_windows` | Window focus |
 | `desktop_clipboard_*` | Clipboard path imports |
 
-Full table, env vars, and native-app recipes: **`README.md`** at this repo root.
+Full table, env vars, and native-app recipes: **`README.md`** at this repo root. Per-tool schemas: [MCP_TOOLS.md](MCP_TOOLS.md). Without an MCP host: `desktop-agent call <tool>` / shortcuts (README "Shell CLI"). Alignment notes: [ALIGNMENT.md](ALIGNMENT.md).
 
 ## When to use with browser-agent
 

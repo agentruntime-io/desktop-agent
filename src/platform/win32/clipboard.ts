@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { execFileSync } from 'node:child_process';
 
 /** Set clipboard text via PowerShell (UTF-8 safe via base64). */

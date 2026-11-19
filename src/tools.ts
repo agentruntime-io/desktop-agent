@@ -1,8 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import * as z from 'zod';
 import { gridCellToCoords } from './gridCells.js';
+import { overlayGridOnPng } from './gridOverlay.js';
 import type { DesktopPlatform } from './platform/index.js';
-import { errFromException, errText, okToolOutput } from './toolHelpers.js';
+import { errFromException, invalidArg, okToolOutput, structuredError } from './toolHelpers.js';
+import { WindowCaptureError } from './windowErrors.js';
 import {
     ClickOutput,
     ClipboardOutput,
@@ -85,7 +88,7 @@ export function registerDesktopTools(
         {
             title: 'Move mouse cursor',
             description:
-                'Moves the real OS mouse cursor to screen coordinates (pixels from top-left). ' +
+                'Moves the real OS mouse cursor to screen coordinates (pixels from top-left); the user\'s cursor really moves. Sends no click. ' +
                 'With DESKTOP_AUTOMATION_HUMAN_LIKE=1 uses eased multi-step movement.',
             inputSchema: z.object({
                 x: z.number().describe('Screen X coordinate'),
@@ -112,7 +115,7 @@ export function registerDesktopTools(
         {
             title: 'Click at screen coordinates',
             description:
-                'Moves cursor then performs a real OS click. Produces trusted browser input when a web page is focused. ' +
+                'Moves the real cursor then performs a real OS click on whatever is at x,y on the VISIBLE desktop (windows can overlap, or the target can be on another virtual desktop). Produces trusted browser input when a web page is focused. ' +
                 'Do not pass guessed coordinates. Derive x,y from browser_get_element_screen_rect or desktop_resolve_grid_cell; ' +
                 'run desktop_probe_click first to verify cursor placement (screenshot: true), then click.',
             inputSchema: z.object({
@@ -144,7 +147,7 @@ export function registerDesktopTools(
         {
             title: 'Scroll mouse wheel at position',
             description:
-                'Moves cursor to x,y then scrolls. deltaY positive = scroll up, negative = down. ' +
+                'Moves the real cursor to x,y then sends mouse-wheel input to the window under it. deltaY positive = scroll up, negative = down. ' +
                 'deltaX positive = scroll right (timeline pan in video editors).',
             inputSchema: z.object({
                 x: z.number(),
@@ -160,7 +163,7 @@ export function registerDesktopTools(
                 const y = args['y'] as number;
                 const deltaY = (args['deltaY'] as number | undefined) ?? 0;
                 const deltaX = (args['deltaX'] as number | undefined) ?? 0;
-                if (deltaY === 0 && deltaX === 0) return errText('Provide deltaY and/or deltaX');
+                if (deltaY === 0 && deltaX === 0) return invalidArg('Provide deltaY and/or deltaX.', 'Pass deltaY (vertical) and/or deltaX (horizontal), e.g. deltaY: -3 to scroll down.');
                 await platform.scrollAt(x, y, deltaY, deltaX);
                 return okToolOutput(ScrollOutput, { x, y, deltaY, deltaX });
             } catch (e) {
@@ -176,8 +179,8 @@ export function registerDesktopTools(
         {
             title: 'Type text at focused control',
             description:
-                'Types Unicode text via real OS keyboard events into whatever control is focused. ' +
-                'Call desktop_focus_window first to target an app.',
+                'Types Unicode text via real OS keyboard events into whatever control is focused RIGHT NOW (the foreground window, not a chosen target). ' +
+                'Call desktop_focus_window first and confirm with desktop_get_screen_info; never type secrets into a window you have not verified.',
             inputSchema: z.object({
                 text: z.string().describe('Text to type')
             }),
@@ -186,7 +189,7 @@ export function registerDesktopTools(
         async (args) => {
             try {
                 const text = args['text'] as string;
-                if (!text) return errText('text is required');
+                if (!text) return invalidArg('text is required.', 'Pass the text to type.');
                 const result = await platform.typeText(text);
                 return okToolOutput(TypeTextOutput, { typed: true, ...result });
             } catch (e) {
@@ -202,7 +205,8 @@ export function registerDesktopTools(
         {
             title: 'Press keyboard key or combo',
             description:
-                'Presses a key combo using real OS keyboard events. Examples: Enter, Tab, Escape, ctrl+l, ctrl+shift+t, alt+tab.',
+                'Presses a key combo using real OS keyboard events in the foreground window. Examples: Enter, Tab, Escape, ctrl+l, ctrl+shift+t, alt+tab. ' +
+                'Combos act on the whole desktop (win+r, alt+f4, win+ctrl+left switches virtual desktop): confirm the foreground window first.',
             inputSchema: z.object({
                 key: z.string().describe('Key name or combo with +')
             }),
@@ -211,7 +215,7 @@ export function registerDesktopTools(
         async (args) => {
             try {
                 const key = (args['key'] as string)?.trim();
-                if (!key) return errText('key is required');
+                if (!key) return invalidArg('key is required.', 'Pass a key or combo such as Enter, ctrl+l, alt+tab.');
                 await platform.pressKeyCombo(key);
                 return okToolOutput(PressKeyOutput, { key });
             } catch (e) {
@@ -245,13 +249,70 @@ export function registerDesktopTools(
                 left: z.number().optional().describe('Region left (screen pixels)'),
                 top: z.number().optional().describe('Region top (screen pixels)'),
                 width: z.number().optional().describe('Region width'),
-                height: z.number().optional().describe('Region height')
+                height: z.number().optional().describe('Region height'),
+                windowTitleContains: z
+                    .string()
+                    .optional()
+                    .describe(
+                        'Capture just this window (PrintWindow): works even when covered by other windows. Cannot be combined with a region.'
+                    ),
+                restoreIfMinimized: z
+                    .boolean()
+                    .optional()
+                    .describe(
+                        'With windowTitleContains: if the window is minimised, restore it without focus, capture, then minimise it again.'
+                    )
             }),
             outputSchema: ScreenshotOutput
         },
         async (args) => {
             try {
                 const gridStep = args['gridStep'] as number | undefined;
+                const winNeedle = (args['windowTitleContains'] as string | undefined)?.trim();
+                if (winNeedle) {
+                    if (args['left'] != null || args['top'] != null || args['width'] != null || args['height'] != null) {
+                        return invalidArg(
+                            'windowTitleContains cannot be combined with a region.',
+                            'Use either windowTitleContains (one window) or left/top/width/height (screen crop).'
+                        );
+                    }
+                    let w;
+                    try {
+                        w = await platform.captureWindow(winNeedle, {
+                            restoreIfMinimized: args['restoreIfMinimized'] === true
+                        });
+                    } catch (e) {
+                        if (e instanceof WindowCaptureError) {
+                            return structuredError({
+                                error: e.code,
+                                message: e.message,
+                                hint: e.hint,
+                                recoveryTools: ['desktop_list_windows', 'desktop_screenshot']
+                            });
+                        }
+                        throw e;
+                    }
+                    let png: Buffer = Buffer.from(w.dataBase64, 'base64');
+                    let grid;
+                    if (gridStep != null && gridStep > 0) {
+                        const overlaid = await overlayGridOnPng(png, { step: gridStep });
+                        png = overlaid.buffer;
+                        grid = {
+                            ...overlaid.grid,
+                            origin: [w.window.windowRect.left, w.window.windowRect.top] as [number, number]
+                        };
+                    }
+                    return okToolOutput(ScreenshotOutput, {
+                        screenshot: {
+                            mimeType: w.mimeType,
+                            dataBase64: png.toString('base64'),
+                            width: w.width,
+                            height: w.height
+                        },
+                        grid,
+                        window: w.window
+                    });
+                }
                 const showCursor = args['showCursor'] === true;
                 const left = args['left'] as number | undefined;
                 const top = args['top'] as number | undefined;
@@ -260,7 +321,7 @@ export function registerDesktopTools(
                 const hasRegion =
                     left != null || top != null || width != null || height != null;
                 if (hasRegion && (left == null || top == null || width == null || height == null)) {
-                    return errText('Region requires left, top, width, and height');
+                    return invalidArg('Region requires left, top, width, and height.', 'Pass all four, or none for a full-screen capture. desktop_get_window_client_rect gives an app panel region.');
                 }
                 const cursorPosition = showCursor ? platform.getCursorPosition() : undefined;
                 const shot = await platform.captureScreen({
@@ -292,7 +353,7 @@ export function registerDesktopTools(
         {
             title: 'Focus window by title substring',
             description:
-                'Brings the first visible window whose title contains the given text to the foreground. ' +
+                'Brings the first visible window whose title contains the given text to the foreground (the user\'s view; if the window is on another virtual desktop the view switches to it). ' +
                 'Does not change maximize/restore size (only restores if minimized). ' +
                 'Skips Win32 calls when that window is already foreground.',
             inputSchema: z.object({
@@ -303,7 +364,7 @@ export function registerDesktopTools(
         async (args) => {
             try {
                 const titleContains = (args['titleContains'] as string)?.trim();
-                if (!titleContains) return errText('titleContains is required');
+                if (!titleContains) return invalidArg('titleContains is required.', 'Pass a window title substring; desktop_list_windows shows candidates.');
                 const result = await platform.focusWindowByTitle(titleContains);
                 return okToolOutput(FocusWindowOutput, { ...result, titleContains });
             } catch (e) {
@@ -507,7 +568,7 @@ export function registerDesktopTools(
         async (args) => {
             try {
                 const needle = (args['windowTitleContains'] as string)?.trim();
-                if (!needle) return errText('windowTitleContains is required');
+                if (!needle) return invalidArg('windowTitleContains is required.', 'Pass the substring expected in the foreground window title.');
                 const timeoutMs = (args['timeoutMs'] as number | undefined) ?? 15_000;
                 const pollMs = (args['pollMs'] as number | undefined) ?? 400;
                 const start = Date.now();
@@ -593,7 +654,7 @@ export function registerDesktopTools(
         {
             title: 'Set system clipboard text',
             description:
-                'Writes text to the Windows clipboard. Pair with desktop_clipboard_paste to paste file paths ' +
+                'OVERWRITES the user\'s Windows clipboard with the given text (the previous contents are lost). Pair with desktop_clipboard_paste to paste file paths ' +
                 'into import dialogs, or text into search boxes.',
             inputSchema: z.object({
                 text: z.string().describe('Text to copy to clipboard')
@@ -617,7 +678,7 @@ export function registerDesktopTools(
         'desktop_clipboard_get',
         {
             title: 'Read system clipboard text',
-            description: 'Returns current clipboard text. Read-only.',
+            description: 'Returns the current clipboard text to the agent. Read-only, but the clipboard may hold secrets (passwords, tokens) the user copied.',
             inputSchema: z.object({}),
             outputSchema: ClipboardOutput
         },
@@ -639,7 +700,7 @@ export function registerDesktopTools(
         {
             title: 'Paste clipboard at focused control',
             description:
-                'Sends Ctrl+V to paste clipboard contents into the focused control. ' +
+                'Sends Ctrl+V to the foreground window, pasting whatever the clipboard holds into the focused control. ' +
                 'Call desktop_clipboard_set first to paste file paths or text.',
             inputSchema: z.object({}),
             outputSchema: ClipboardOutput

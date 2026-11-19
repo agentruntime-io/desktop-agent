@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import * as z from 'zod';
 import { asStructured } from './toolSchemas.js';
 
@@ -17,6 +18,16 @@ export function errText(msg: string) {
 
 export function structuredError(body: StructuredErrorBody) {
     return errText(JSON.stringify(body, null, 2));
+}
+
+/** Validation failure: structured error with a hint, same shape as every other desktop_* error. */
+export function invalidArg(message: string, hint: string) {
+    return structuredError({
+        error: 'invalid_argument',
+        message,
+        hint,
+        recoveryTools: ['desktop_get_screen_info']
+    });
 }
 
 export function errFromException(e: unknown) {

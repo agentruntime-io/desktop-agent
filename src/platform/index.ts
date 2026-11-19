@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { isWindows } from '../config.js';
 import type { MouseButton } from './win32/input.js';
 import type { WindowInfo } from './win32/window.js';
@@ -38,6 +39,21 @@ export type DesktopPlatform = {
         cursor?: { x: number; y: number };
         region?: { left: number; top: number; width: number; height: number };
     }>;
+    captureWindow: (
+        titleContains: string,
+        options?: { restoreIfMinimized?: boolean }
+    ) => Promise<{
+        dataBase64: string;
+        mimeType: string;
+        width: number;
+        height: number;
+        window: {
+            hwnd: number;
+            title: string;
+            windowRect: { left: number; top: number; width: number; height: number };
+            wasMinimized: boolean;
+        };
+    }>;
     focusWindowByTitle: (titleContains: string) => Promise<{ focused: boolean; windowTitle?: string }>;
     getActiveWindowTitle: () => Promise<string | null>;
     listWindows: (titleContains?: string) => WindowInfo[];
@@ -72,6 +88,7 @@ const stub: DesktopPlatform = {
     getScreenMetrics: unsupported,
     getVirtualScreenMetrics: unsupported,
     captureScreen: unsupported,
+    captureWindow: unsupported,
     focusWindowByTitle: unsupported,
     getActiveWindowTitle: unsupported,
     listWindows: unsupported,
@@ -102,6 +119,7 @@ export async function loadPlatform(): Promise<DesktopPlatform> {
             getScreenMetrics: input.getScreenMetrics,
             getVirtualScreenMetrics: screen.getVirtualScreenMetrics,
             captureScreen: screen.captureScreen,
+            captureWindow: (await import('./win32/windowCapture.js')).captureWindow,
             focusWindowByTitle: window.focusWindowByTitle,
             getActiveWindowTitle: window.getActiveWindowTitle,
             listWindows: window.listVisibleWindows,

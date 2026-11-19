@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import * as z from 'zod';
 
 export function asStructured<S extends z.ZodType>(schema: S, data: unknown): z.infer<S> {
@@ -102,6 +103,14 @@ export const ScreenshotOutput = z.object({
     region: z
         .object({ left: z.number(), top: z.number(), width: z.number(), height: z.number() })
         .optional(),
+    window: z
+        .object({
+            hwnd: z.number(),
+            title: z.string(),
+            windowRect: z.object({ left: z.number(), top: z.number(), width: z.number(), height: z.number() }),
+            wasMinimized: z.boolean()
+        })
+        .optional(),
     desktopSessionId: z.string().optional()
 });
 
@@ -162,7 +171,9 @@ export const ListWindowsOutput = z.object({
                 height: z.number()
             }),
             isForeground: z.boolean(),
-            isMinimized: z.boolean()
+            isMinimized: z.boolean(),
+            desktopId: z.string().optional(),
+            onCurrentDesktop: z.boolean().optional()
         })
     ),
     count: z.number(),

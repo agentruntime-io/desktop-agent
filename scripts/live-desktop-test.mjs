@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Live test of the desktop agent (real OS mouse/keyboard/clipboard/screenshot, Windows).
  * Safe target: a headed managed Chromium window showing a local fixture page, so nothing in the user's

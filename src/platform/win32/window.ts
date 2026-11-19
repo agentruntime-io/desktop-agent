@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
 import koffi from 'koffi';
 import { POINT, RECT, user32 } from './ffi.js';
+import { windowDesktop } from './virtualDesktop.js';
 
 const SW_RESTORE = 9;
 
@@ -14,6 +16,15 @@ const IsIconic = user32.func('bool __stdcall IsIconic(intptr_t hWnd)');
 const ShowWindow = user32.func('bool __stdcall ShowWindow(intptr_t hWnd, int nCmdShow)');
 const GetForegroundWindow = user32.func('intptr_t __stdcall GetForegroundWindow()');
 const GetWindowRect = user32.func('bool __stdcall GetWindowRect(intptr_t hWnd, _Out_ RECT *lpRect)');
+const WINDOWPLACEMENT = koffi.struct('DA_WINDOWPLACEMENT', {
+    length: 'uint32',
+    flags: 'uint32',
+    showCmd: 'uint32',
+    ptMinPosition: POINT,
+    ptMaxPosition: POINT,
+    rcNormalPosition: RECT
+});
+const GetWindowPlacement = user32.func('bool __stdcall GetWindowPlacement(intptr_t hWnd, _Inout_ DA_WINDOWPLACEMENT *lpwndpl)');
 const GetClientRect = user32.func('bool __stdcall GetClientRect(intptr_t hWnd, _Out_ RECT *lpRect)');
 const ClientToScreen = user32.func('bool __stdcall ClientToScreen(intptr_t hWnd, _Inout_ POINT *lpPoint)');
 const GetWindowThreadProcessId = user32.func(
@@ -29,6 +40,10 @@ export type WindowInfo = {
     windowRect: { left: number; top: number; width: number; height: number };
     isForeground: boolean;
     isMinimized: boolean;
+    /** Virtual desktop GUID (differs per desktop); absent if the API is unavailable. */
+    desktopId?: string;
+    /** False when the window lives on another virtual desktop (input there needs a desktop switch). */
+    onCurrentDesktop?: boolean;
 };
 
 function readWindowTitle(hwnd: number): string {
@@ -73,6 +88,19 @@ function rectFromWin32(r: { left: number; top: number; right: number; bottom: nu
     };
 }
 
+function readRestoredRect(hwnd: number): { left: number; top: number; width: number; height: number } | null {
+    const wp = {
+        length: 44,
+        flags: 0,
+        showCmd: 0,
+        ptMinPosition: { x: 0, y: 0 },
+        ptMaxPosition: { x: 0, y: 0 },
+        rcNormalPosition: { left: 0, top: 0, right: 0, bottom: 0 }
+    };
+    if (!GetWindowPlacement(hwnd, wp)) return null;
+    return rectFromWin32(wp.rcNormalPosition);
+}
+
 function readWindowRect(hwnd: number): { left: number; top: number; width: number; height: number } | null {
     const winRect = { left: 0, top: 0, right: 0, bottom: 0 };
     if (!GetWindowRect(hwnd, winRect)) return null;
@@ -102,14 +130,17 @@ export function listVisibleWindows(titleContains?: string): WindowInfo[] {
         const title = readWindowTitle(hwnd);
         if (!title) return true;
         if (needle && !title.toLowerCase().includes(needle)) return true;
-        const windowRect = readWindowRect(hwnd);
+        const minimized = IsIconic(hwnd);
+        // A minimised window's GetWindowRect is a taskbar stub (-32000); report the size it restores to instead.
+        const windowRect = minimized ? readRestoredRect(hwnd) : readWindowRect(hwnd);
         if (!windowRect || windowRect.width < 50 || windowRect.height < 50) return true;
         results.push({
             hwnd,
             title,
             windowRect,
             isForeground: hwnd === foregroundHwnd,
-            isMinimized: IsIconic(hwnd)
+            isMinimized: minimized,
+            ...windowDesktop(hwnd)
         });
         return true;
     };
@@ -192,4 +223,38 @@ export async function getActiveWindowTitle(): Promise<string | null> {
     const hwnd = GetForegroundWindow();
     const title = readWindowTitle(hwnd);
     return title || null;
+}
+
+const SW_SHOWNOACTIVATE = 4;
+const SW_SHOWMINNOACTIVE = 7;
+
+/** First visible top-level window whose title contains `needle` (case-insensitive). */
+export function findWindowHandle(needle: string): { hwnd: number; title: string } | null {
+    const n = needle.trim();
+    return n ? findWindowByTitleContains(n) : null;
+}
+
+export function isMinimized(hwnd: number): boolean {
+    return IsIconic(hwnd);
+}
+
+export function getWindowBounds(hwnd: number): { left: number; top: number; width: number; height: number } | null {
+    return readWindowRect(hwnd);
+}
+
+/** Restore a minimised window at its last size without activating it. */
+export function showWindowNoActivate(hwnd: number): void {
+    ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+}
+
+/** Minimise without changing the foreground window. */
+export function minimizeNoActivate(hwnd: number): void {
+    ShowWindow(hwnd, SW_SHOWMINNOACTIVE);
+}
+
+const SW_MINIMIZE = 6;
+
+/** Minimise (may take focus on some systems); used only as a fallback when the no-activate minimise did not stick. */
+export function minimizeWindow(hwnd: number): void {
+    ShowWindow(hwnd, SW_MINIMIZE);
 }
