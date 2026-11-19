@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import screenshot from 'screenshot-desktop';
 import { Jimp } from 'jimp';
 import { overlayGridOnPng, type GridMeta } from '../../gridOverlay.js';
@@ -56,6 +57,10 @@ export async function captureScreen(options?: CaptureScreenOptions): Promise<{
     region?: { left: number; top: number; width: number; height: number };
 }> {
     const screen = getScreenMetrics();
+    // screenshot-desktop runs a .bat that calls its helper .exe by bare name from the current directory. Hosts that set
+    // NoDefaultCurrentDirectoryInExePath=1 (some agent harnesses do) make cmd.exe skip the cwd, so the capture fails with
+    // "'screenCapture_*.exe' is not recognized". The child inherits process.env, so clear it for this process.
+    delete process.env['NoDefaultCurrentDirectoryInExePath'];
     const buf = await screenshot({ format: 'png' });
     let outBuf = buf;
     let outWidth = screen.width;

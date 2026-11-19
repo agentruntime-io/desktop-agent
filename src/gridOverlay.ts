@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { columnIndexToLetters } from './gridCells.js';
 import { Jimp, loadFont } from 'jimp';
 import { SANS_8_WHITE } from 'jimp/fonts';

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Human-like pacing when DESKTOP_AUTOMATION_HUMAN_LIKE=1 (default off). */
 
 export const HUMAN_LIKE_ENV = 'DESKTOP_AUTOMATION_HUMAN_LIKE';

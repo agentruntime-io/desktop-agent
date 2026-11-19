@@ -1,7 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { desktopEnabled, isWindows } from './config.js';
 import { loadPlatform } from './platform/index.js';
+import { clientLabel, registerInstance } from './instances.js';
 import { registerDesktopTools } from './tools.js';
 import { ToolRuntime } from './toolRuntime.js';
 
@@ -16,7 +18,7 @@ async function main(): Promise<void> {
     }
 
     const mcp = new McpServer(
-        { name: 'desktop-automation', version: '0.2.0' },
+        { name: 'desktop-automation', version: '0.3.0' },
         {
             instructions:
                 'OS-level mouse, keyboard, and screen control on Windows via Win32 SendInput (real trusted input). ' +
@@ -36,8 +38,23 @@ async function main(): Promise<void> {
         }
     );
 
+    runtime.setForegroundTitleProvider(() => platform.getActiveWindowTitle());
     runtime.registerSessionTools(mcp, platform.platform);
     registerDesktopTools(mcp, runtime, platform);
+
+    // Visible to `desktop-agent status`; every host spawns its own server, so several can run at once.
+    const instance = registerInstance({
+        enabled: desktopEnabled(),
+        client: clientLabel(null, process.env['DESKTOP_AUTOMATION_CLIENT'])
+    });
+    for (const sig of ['SIGINT', 'SIGTERM'] as const) {
+        process.on(sig, () => {
+            instance.remove();
+            process.exit(0);
+        });
+    }
+    process.on('exit', instance.remove);
+    mcp.server.oninitialized = () => instance.update(clientLabel(mcp.server.getClientVersion()));
 
     const transport = new StdioServerTransport();
     await mcp.connect(transport);

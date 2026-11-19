@@ -8,3 +8,17 @@ For web automation, use **[browser-agent](https://github.com/agentruntime-io/bro
 2. `desktop_probe_click` → `desktop_click` (this MCP)
 
 Enable both servers in Cursor (see each repo’s `.cursor/mcp.json`).
+
+## From a shell (no MCP host)
+
+Both packages have the same CLI conventions (daemon on first use, loopback HTTP + token file, `--json`), so the flow works from a script:
+
+```powershell
+browser-agent call get_element_screen_rect ref=e12 --json      # -> centerX, centerY
+desktop-agent focus Chrome
+desktop-agent probe 640 400 --shot                              # verify cursor placement
+desktop-agent click 640 400
+desktop-agent type "hello"
+```
+
+The two daemons are independent (`~/.ar_browser` and `~/.ar_desktop`) and can run together. Only one agent should act at a time: there is one physical cursor and keyboard.

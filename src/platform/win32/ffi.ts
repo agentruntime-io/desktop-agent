@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import koffi from 'koffi';
 
 /** Shared user32 bindings — koffi type names must be registered once per process. */

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { randomUUID } from 'node:crypto';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import * as z from 'zod';
@@ -10,13 +11,14 @@ import {
     waitBeforeHumanAct,
     type HumanPaceState
 } from './humanLike.js';
-import { disabledError, errFromException, okToolOutput, withSessionFields } from './toolHelpers.js';
+import { BLOCKED_TITLES_ENV, INPUT_TOOLS, matchBlockedTitle, parseBlockedTitles } from './guard.js';
+import { disabledError, structuredError, errFromException, okToolOutput, withImageBlock, withSessionFields } from './toolHelpers.js';
 import { SessionOpenOutput, SessionResumeOutput } from './toolSchemas.js';
 
 const DEFAULT_SESSION = 'default';
 
 export type ToolResult = {
-    content: Array<{ type: 'text'; text: string }>;
+    content: Array<{ type: 'text'; text: string } | { type: 'image'; data: string; mimeType: string }>;
     structuredContent?: Record<string, unknown>;
     isError?: true;
 };
@@ -33,6 +35,12 @@ export class ToolRuntime {
     private activeSessionId = DEFAULT_SESSION;
     private readonly sessions = new Map<string, DesktopSession>();
     private readonly humanPace = new Map<string, HumanPaceState>();
+    private foregroundTitle: (() => Promise<string | null>) | null = null;
+
+    /** Lets the input guard see which window is in front (set once at startup). */
+    setForegroundTitleProvider(fn: () => Promise<string | null>): void {
+        this.foregroundTitle = fn;
+    }
 
     constructor() {
         this.ensureSession(DEFAULT_SESSION);
@@ -102,6 +110,8 @@ export class ToolRuntime {
             if (mutating) {
                 const gate = this.requireEnabled();
                 if (gate) return gate;
+                const blocked = await this.checkBlocked(toolName);
+                if (blocked) return blocked;
             }
 
             if (mutating && humanLikeEnabled() && isHumanActTool(toolName)) {
@@ -113,11 +123,27 @@ export class ToolRuntime {
         };
     }
 
+    /** Optional guard: refuse input while a window whose title matches DESKTOP_AUTOMATION_BLOCKED_TITLES is in front. */
+    private async checkBlocked(toolName: string): Promise<ToolResult | null> {
+        if (!INPUT_TOOLS.has(toolName) || !this.foregroundTitle) return null;
+        const blocked = parseBlockedTitles(process.env[BLOCKED_TITLES_ENV]);
+        if (blocked.length === 0) return null;
+        const title = await this.foregroundTitle();
+        const hit = matchBlockedTitle(title, blocked);
+        if (!hit) return null;
+        return structuredError({
+            error: 'blocked_window',
+            message: `Input refused: the foreground window ("${title}") matches the blocklist entry "${hit}".`,
+            hint: `${BLOCKED_TITLES_ENV} lists window titles that must never receive input. Focus a different window (desktop_focus_window) or ask the user to change the setting.`,
+            recoveryTools: ['desktop_get_screen_info', 'desktop_list_windows', 'desktop_focus_window']
+        });
+    }
+
     finalize(sid: string, toolName: string, result: ToolResult): ToolResult {
         if (result.isError) return result;
 
         let structured = result.structuredContent as Record<string, unknown> | undefined;
-        let text = result.content[0]?.text ?? '';
+        let text = (result.content[0] as { text?: string } | undefined)?.text ?? '';
 
         if (!structured) {
             try {
@@ -134,11 +160,11 @@ export class ToolRuntime {
             text = JSON.stringify(structured, null, 2);
         }
 
-        return {
+        return withImageBlock({
             ...result,
             content: [{ type: 'text', text }],
             structuredContent: structured
-        };
+        });
     }
 
     registerSessionTools(mcp: McpServer, platformName: string): void {

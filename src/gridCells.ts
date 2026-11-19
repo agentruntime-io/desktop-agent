@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Battleship-style grid cell encoding for deterministic screen clicks. */
 
 export type GridOrigin = [number, number];

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /** Master gate: DESKTOP_AUTOMATION_ENABLED=1 required for mutating tools. */
 
 export const ENABLED_ENV = 'DESKTOP_AUTOMATION_ENABLED';

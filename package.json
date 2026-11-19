@@ -1,16 +1,27 @@
 {
   "name": "@agentruntime-labs/desktop-agent",
-  "version": "0.1.1",
+  "version": "0.3.0",
   "type": "module",
-  "description": "Windows desktop MCP server — CLI to wire Cursor and Claude Desktop",
+  "description": "Real mouse, keyboard, clipboard and window control for Windows: MCP server for Cursor/Claude Desktop plus a shell CLI",
   "bin": {
     "desktop-agent": "bin/desktop-agent.js"
   },
   "files": [
+    "skills",
     "bin",
     "cli",
+    "!cli/*.test.mjs",
     "dist",
-    "README.md"
+    "!dist/**/*.test.*",
+    "!dist/**/*.map",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "CHANGELOG.md",
+    "docs/SAFETY.md",
+    "docs/MCP_TOOLS.md",
+    "docs/HYBRID.md",
+    "docs/THIRD_PARTY_LICENSES.md"
   ],
   "scripts": {
     "build": "tsc",
@@ -30,11 +41,20 @@
     "desktop-automation",
     "windows"
   ],
-  "license": "MIT",
-    "dependencies": {
-        "@modelcontextprotocol/sdk": "^1.29.0",
-        "jimp": "^1.6.0",
-        "koffi": "^2.11.0",
+  "license": "Apache-2.0",
+  "author": "AgentRuntime Labs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/agentruntime-io/desktop-agent.git"
+  },
+  "homepage": "https://github.com/agentruntime-io/desktop-agent#readme",
+  "bugs": {
+    "url": "https://github.com/agentruntime-io/desktop-agent/issues"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "jimp": "^1.6.0",
+    "koffi": "^2.11.0",
     "screenshot-desktop": "^1.15.1",
     "zod": "^4.4.3"
   },

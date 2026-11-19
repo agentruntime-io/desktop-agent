@@ -1,0 +1,19 @@
+AgentRuntime Desktop Agent (@agentruntime-labs/desktop-agent)
+Copyright 2026 AgentRuntime Labs
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party software
+--------------------
+This package does not include or redistribute third-party source or binaries. Its runtime
+dependencies are installed separately by npm and keep their own licences. The Apache License
+requires reproduction of NOTICE files only from Apache-licensed dependencies that carry one;
+none of the runtime dependencies does. For reference, the direct dependencies are:
+
+  @modelcontextprotocol/sdk  MIT   Copyright (c) 2024 Anthropic, PBC
+  koffi                      MIT   Copyright (C) 2025 Niels Martignene
+  screenshot-desktop         MIT   Copyright (c) Ben Evans
+  jimp                       MIT   Copyright (c) 2018 Oliver Moran
+  zod                        MIT   Copyright (c) 2025 Colin McDonnell
+
+The complete list of runtime dependencies and their licences is in docs/THIRD_PARTY_LICENSES.md.

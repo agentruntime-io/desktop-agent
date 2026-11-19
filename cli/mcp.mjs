@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -20,22 +21,22 @@ export function writeMcpFile(filePath, doc) {
 
 export const MCP_SERVER_KEY = 'desktop-automation';
 
-export function serverEntry(nodeExe, mainJs) {
-  return {
-    command: nodeExe,
-    args: [path.normalize(mainJs)],
-    env: {
-      DESKTOP_AUTOMATION_ENABLED: '1',
-      DESKTOP_AUTOMATION_HUMAN_LIKE: '1',
-    },
-  };
+/**
+ * Host entry for the MCP server. By default mutating tools (mouse, keyboard, clipboard, focus) are ENABLED so the
+ * agent can actually act; readOnly omits DESKTOP_AUTOMATION_ENABLED, leaving only the read-only tools.
+ */
+export function serverEntry(nodeExe, mainJs, { readOnly = false } = {}) {
+  const env = readOnly
+    ? { DESKTOP_AUTOMATION_HUMAN_LIKE: '1' }
+    : { DESKTOP_AUTOMATION_ENABLED: '1', DESKTOP_AUTOMATION_HUMAN_LIKE: '1' };
+  return { command: nodeExe, args: [path.normalize(mainJs)], env };
 }
 
-export function applyDesktopServer(doc, { nodeExe, mainJs, remove }) {
+export function applyDesktopServer(doc, { nodeExe, mainJs, remove, readOnly }) {
   if (remove) {
     delete doc.mcpServers[MCP_SERVER_KEY];
   } else {
-    doc.mcpServers[MCP_SERVER_KEY] = serverEntry(nodeExe, mainJs);
+    doc.mcpServers[MCP_SERVER_KEY] = serverEntry(nodeExe, mainJs, { readOnly });
   }
   return doc;
 }

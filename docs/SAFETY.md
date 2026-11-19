@@ -1,94 +1,88 @@
-> **Repeated doc (repo independence).** Canonical copy: [browser-agent `docs/SAFETY.md`](https://github.com/agentruntime-io/browser-agent/blob/main/docs/SAFETY.md). Prefer editing the canonical repo, then `split/assemble-repos.ps1`; or edit both copies deliberately.
-
 # Safety and threat model
 
-## Assets we protect
+desktop-agent gives an agent the same power you have at the keyboard and mouse. This document lists exactly what it can do, what stops it, and how to test it without risking your own data. Review date: 2026-11-19, version 0.3.0.
 
-- **User browser session** — cookies, tokens, logged-in state.  
-- **Page content** — PII, email, health/financial data visible in DOM or screenshots.  
-- **Action integrity** — no silent submits, purchases, or message sends.
+## Assets at risk
+
+- **Anything visible or focused on your desktop**: documents, mail, chats, admin consoles, password managers.
+- **Your clipboard** (may hold passwords or tokens).
+- **Your screen contents** (screenshots go to the agent and, through it, to the model provider).
+- **Account and system actions** reachable by keystroke (send, submit, delete, `alt+f4`, `win+r`).
 
 ## Actors
 
 | Actor | Capability | Concern |
-|--------|------------|---------|
-| **Local agent (LLM + MCP client)** | Calls tools with high autonomy | Constrained by policy, confirmations, and client-side navigate discipline (openai-test-client). |
-| **Local MCP server** | Sees tool args and results | Must not phone home; logs controllable. |
-| **Other local processes** | May try `127.0.0.1` | WebSocket requires session token (except `--insecure-no-token` dev mode). |
-| **Web pages** | Cannot call MCP directly | Extension must not expose a page-invokable automation API. |
+|---|---|---|
+| **Agent (LLM + MCP client / CLI user)** | Calls any tool with the arguments it chooses | Mis-targeted clicks and typing; prompt injection from text on screen that tells it to act |
+| **Local MCP server / daemon** | Runs as you, sends real input | Must not phone home (it makes no network calls except the loopback daemon API) |
+| **Other local processes** | May reach `127.0.0.1` | Daemon API requires a random bearer token in `~/.ar_desktop/daemon.json`. Any process running as **you** can read that file, so it is protection against other users and browser pages, not against your own malware |
+| **Web pages** | None | The daemon binds `127.0.0.1` only and rejects requests without the token; there is no page-callable API |
 
-## Tool tiers (as shipped)
+## Tool review
 
-### Tier A — Default (read + low-risk act)
+Every tool, whether it sends input, and its guard rails. "Gate" = refuses unless `DESKTOP_AUTOMATION_ENABLED=1`. "Blocklist" = also refused while a window matching `DESKTOP_AUTOMATION_BLOCKED_TITLES` is in front.
 
-- Tab metadata; connected-tab scope.  
-- Visible / accessibility-oriented **structure** (interactables + refs).  
-- Read visible text / selected text.  
-- Screenshot (viewport or element crop).  
-- Click / fill on **explicit** refs from snapshot.  
-- **browser_wait** / **browser_wait_for**.  
-- **browser_find_nodes**, **browser_debug_snapshot** (read-heavy bundles).
+### Tools that send real input or change the desktop (gate; description carries a warning)
 
-### Tier B — Bounded diagnostics (shipped)
+| Tool | Effect on the real desktop | Guard rails |
+|---|---|---|
+| `desktop_move_mouse` | Moves the user's cursor | Gate. No click |
+| `desktop_probe_click` | Moves the cursor to x,y and reports where it landed (despite its name it does **not** click) | Gate |
+| `desktop_click` | Clicks at x,y on the **visible** desktop, whatever is there | Gate, blocklist. Description tells the agent not to guess coordinates and to probe first |
+| `desktop_drag` | Press, drag, release at screen points | Gate, blocklist |
+| `desktop_scroll` | Wheel input to the window under x,y | Gate, blocklist |
+| `desktop_type_text` | Types into the **foreground** control, not a chosen target | Gate, blocklist. Description: focus and verify the foreground window first; never type secrets into an unverified window |
+| `desktop_press_key` | Any key combo to the foreground window: `alt+f4`, `win+r`, `win+ctrl+left` act on the whole desktop | Gate, blocklist. Description warns about desktop-wide combos |
+| `desktop_focus_window` | Changes the foreground window; switches your view to another virtual desktop if needed | Gate. Description says so |
+| `desktop_clipboard_set` | **Overwrites** the user's clipboard (previous contents lost) | Gate. Description says so |
+| `desktop_clipboard_paste` | Sends Ctrl+V to the foreground window | Gate, blocklist |
 
-- **browser_console_recent** — ring buffer, capped entries.  
-- **browser_network_recent** — recent requests (extension `webRequest`; documented in manifest).  
-- **browser_set_file_input** — explicit path + ref; user chose file on disk.  
-- **browser_assert_*** — read-only gates for agent workflows.
+### Read-only tools (no gate; they work even without `DESKTOP_AUTOMATION_ENABLED`)
 
-### Tier C — Gated / avoid by default
+`desktop_session_open/resume`, `desktop_get_screen_info`, `desktop_get_cursor`, `desktop_list_windows`, `desktop_get_window_client_rect`, `desktop_wait_for`, `desktop_resolve_grid_cell`, `desktop_debug_snapshot`, `desktop_screenshot`, `desktop_clipboard_get`.
 
-- **browser_evaluate** — MAIN-world `eval`; requires `BROWSER_AUTOMATION_ALLOW_EVAL=1` on server.  
-- Header/cookie/storage **modification** (not exposed).  
-- Request interception / MITM.  
-- Dialog override without user visibility.  
-- **Stealth / anti-bot / fingerprint tweaks** — explicitly out of product scope.
+These send no input, but they **disclose**: screenshots show everything on screen (including other windows when capturing the screen; `windowTitleContains` captures one window, even a covered or other-desktop one), window titles can contain document names and email subjects, and `desktop_clipboard_get` returns whatever the clipboard holds. `desktop-agent install --read-only` leaves exactly this set enabled.
 
-## Sensitive actions (require confirmation)
+## Defaults, stated plainly
 
-Examples: submit application, send message/email, checkout/pay, delete data, change security settings, OAuth consent.
+- **Input is off unless enabled.** The server refuses input tools until `DESKTOP_AUTOMATION_ENABLED=1`.
+- **`desktop-agent install` enables it** (and human-like pacing) so an installed agent can work. This is a deliberate default, announced in the installer output; `--read-only` opts out.
+- **The CLI daemon enables it** for its own child server, because running a CLI command is the opt-in. Note this means the *first* CLI command of any kind, even `windows`, starts a daemon that can send input to anyone who holds the token.
+- **Nothing is typed or clicked on startup.** No tool has a default text, target window or coordinates; every input requires explicit arguments. There is no hidden default that types into your windows.
+- **No blocklist by default.** Tight limits are opt-in (`DESKTOP_AUTOMATION_BLOCKED_TITLES`); the platform trusts the agent unless you configure otherwise.
+- No telemetry, no network calls, no persistent logging of typed text. State lives in `~/.ar_desktop` (daemon file, saved CLI screenshots, instance registry). CLI screenshots accumulate in `~/.ar_desktop/cli-out/`; delete them when finished, they may contain sensitive content.
 
-**Server env (optional):**
+## Configurable guard rail: blocked windows
 
-- `BROWSER_AUTOMATION_CONFIRM_CROSS_ORIGIN=1` — in-browser prompt before cross-origin navigate.  
-- `BROWSER_AUTOMATION_CONFIRM_TAB_CLOSE=1` — prompt before tab close.
+`DESKTOP_AUTOMATION_BLOCKED_TITLES="keepass,bitwarden,password,bank"` (comma or semicolon separated, case-insensitive substrings). While the foreground window title contains an entry, the tools marked "blocklist" return `blocked_window` with a hint instead of acting. Limits: it checks the **foreground** window, not the window under a click point or the process; a window that changes its title or becomes foreground between the check and the input is not caught. Treat it as a seatbelt, not a sandbox.
 
-**Rule:** Irreversible or account/security impact should block until the user approves in extension UI, not only LLM text.
+## Known limits and risks
 
-## MCP server guardrails (all clients)
+- **No target verification.** Input goes to whatever is in front. Agents should call `desktop_get_screen_info` (or use `--focus`/`desktop_focus_window`) immediately before typing. A window can take focus between that check and the keystrokes.
+- **Multiple agents** share one cursor and keyboard and will interfere. One agent acts at a time (see README).
+- **Elevated windows** ignore input from a non-elevated process (Windows UIPI); the tool reports success but nothing happens.
+- **Virtual desktops:** clicks hit the visible desktop only.
+- **Prompt injection:** text visible on screen is untrusted data. Do not let an agent act on instructions found in a window, document or web page.
+- **`scripts/live-desktop-test.mjs`** drives the real desktop (clicks, types, Ctrl+A / Ctrl+C) and needs a sibling `browser-agent` checkout. If its test window loses focus, those keys reach whatever is in front. Close sensitive windows before running it, and do not touch the keyboard meanwhile.
+- **Out of scope:** CAPTCHA bypass, stealth or anti-detection, controlling machines you do not own.
 
-| Mechanism | Purpose |
-|-----------|---------|
-| **~/.ar_browser/** | Logs, session state, skills, bot-detector catalog (override: `BROWSER_AUTOMATION_HOME`). |
-| **`browser_session_open` / `browser_session_resume`** | `automationSessionId` for navigate guard + resume across runs. |
-| **Navigate discipline** (`BROWSER_AUTOMATION_ENFORCE_NAV_DISCIPLINE`, default on) | Evidence before next navigate; blocks batched navigates within a session. |
-| **Human-like mode** (`BROWSER_AUTOMATION_HUMAN_LIKE=1`, default off) | Random pacing between act tools; extension hover-before-click and char-by-char fill; CAPTCHA/bot-wall detection on page text reads. |
-| **Session JSONL** (`BROWSER_AUTOMATION_SESSION_LOG`, default on) | Audit tool sequence under `~/.ar_browser/logs/`; set `0` to disable. |
-| **Skills** (`~/.ar_browser/skills/`) | Workflow guides bootstrapped from `openai-test-client/skills/`. |
+## Testing safely
 
-## openai-test-client guardrails (optional harness)
+1. Use a **scratch window you created for the test**: a small test form, a test app, or a new Notepad *file you opened yourself* (Windows 11 Notepad reuses one window with tabs; check what is in front first).
+2. Close or minimise password managers, mail and chat. Set `DESKTOP_AUTOMATION_BLOCKED_TITLES` for anything you cannot close.
+3. Start read-only: `desktop-agent windows`, `desktop-agent shot --window <scratch>`.
+4. Act with `--focus <scratch title>` on every command, and confirm with `desktop-agent info` that the scratch window is in front.
+5. Never test with real credentials, and never `type` text you would not want in an unintended window.
+6. When done: `desktop-agent stop`, delete `~/.ar_desktop/cli-out`, close the scratch window.
 
-| Mechanism | Purpose |
-|-----------|---------|
-| **Client skills** | Same skill files injected into the OpenAI system prompt. |
-| **Client navigate discipline** (`BROWSER_AUTOMATION_CLIENT_ENFORCE_NAV=1`) | Duplicate of server guard — off by default. |
-| **Client session JSONL** (`BROWSER_AUTOMATION_CLIENT_SESSION_LOG=1`) | Optional duplicate log under `./logs/`. |
-| **Max tool depth** (`BROWSER_AUTOMATION_MAX_TOOL_DEPTH`, default 64) | Room for multi-site surveys without `"continue"`. |
+## Tools and tiers (summary)
 
-## Permission minimization (extension)
+| Tier | Tools | Posture |
+|---|---|---|
+| A: read | everything in the read-only list | always available; screenshots and clipboard read disclose data |
+| B: input | click, drag, scroll, type, press, paste | needs `DESKTOP_AUTOMATION_ENABLED=1`; blocklist applies |
+| C: desktop-level | focus_window, clipboard_set, press_key desktop combos | needs `DESKTOP_AUTOMATION_ENABLED=1`; effects extend beyond one window (focus, desktop switch, clipboard) |
 
-MVP uses broad `http(s)://*/*` host permission so one target tab works across sites. **webRequest** is used for bounded network_recent. Justify tightening in [EXTENSION_MANIFEST](./EXTENSION_MANIFEST.md) when adding optional host-scoped permissions.
+## Reporting a problem
 
-## Validation checklist (before “daily driver”)
-
-Run with and without the extension on a fixed test page and compare (no intentional delta from our code):
-
-- `navigator.webdriver` (no **extra** spoofing from us).  
-- `navigator.userAgent`, `platform`, language, timezone.  
-- Viewport / screen accessors.  
-
-**Expectation:** No deliberate identity spoofing. Extension + automation may still be detected by third-party bot tests — that is informational, not a bug to “fix” with stealth.
-
-## “Full source audit” bar (third-party)
-
-If you integrate external packages that touch the bridge or extension, trace every path from tool call to network/browser API.
+Open an issue on the repository. Do not include screenshots or clipboard content that you consider sensitive.
