@@ -1,6 +1,6 @@
 {
   "name": "@agentruntime-labs/desktop-agent",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "type": "module",
   "description": "Real mouse, keyboard, clipboard and window control for Windows: MCP server for Cursor/Claude Desktop plus a shell CLI",
   "bin": {

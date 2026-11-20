@@ -2,6 +2,10 @@
 
 All notable changes to `@agentruntime-labs/desktop-agent`. Versions follow semver; 0.x may change between minors.
 
+## 0.3.1 (unreleased)
+
+Links only; no behaviour change. The README, shipped docs and `package.json` no longer link to the private GitHub repository (404 for users): they link to the npm pages and https://www.agentruntime.io/labs/desktop-agent, and the README links the privacy policy (https://www.agentruntime.io/legal/desktop-agent-privacy).
+
 ## 0.3.0 - 2026-11-19
 
 ### Licence and release readiness
