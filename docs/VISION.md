@@ -1,4 +1,4 @@
-> **Repeated doc (repo independence).** Canonical copy: [browser-agent `docs/VISION.md`](https://github.com/agentruntime-io/browser-agent/blob/main/docs/VISION.md). Prefer editing the canonical repo, then `split/assemble-repos.ps1`; or edit both copies deliberately.
+> **Repeated doc (repo independence).** Canonical copy: browser-agent `docs/VISION.md`. Prefer editing the canonical repo, then `split/assemble-repos.ps1`; or edit both copies deliberately.
 
 # Vision
 

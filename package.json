@@ -47,10 +47,7 @@
     "type": "git",
     "url": "git+https://github.com/agentruntime-io/desktop-agent.git"
   },
-  "homepage": "https://github.com/agentruntime-io/desktop-agent#readme",
-  "bugs": {
-    "url": "https://github.com/agentruntime-io/desktop-agent/issues"
-  },
+  "homepage": "https://www.agentruntime.io/labs/desktop-agent",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",
     "jimp": "^1.6.0",

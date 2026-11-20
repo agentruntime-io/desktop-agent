@@ -1,8 +1,8 @@
-> **Repeated doc (repo independence).** Canonical copy: [browser-agent `docs/REPEATED_DOCS.md`](https://github.com/agentruntime-io/browser-agent/blob/main/docs/REPEATED_DOCS.md). Prefer editing the canonical repo, then `split/assemble-repos.ps1`; or edit both copies deliberately.
+> **Repeated doc (repo independence).** Canonical copy: browser-agent `docs/REPEATED_DOCS.md`. Prefer editing the canonical repo, then `split/assemble-repos.ps1`; or edit both copies deliberately.
 
 # Repeated docs (repo independence)
 
-Some markdown is **copied into both** [browser-agent](https://github.com/agentruntime-io/browser-agent) and [desktop-agent](https://github.com/agentruntime-io/desktop-agent) so each clone is usable without the other. Each repeated file starts with a **Repeated doc** callout naming the **canonical** repo/path.
+Some markdown is **copied into both** [browser-agent](https://www.npmjs.com/package/@agentruntime-labs/browser-agent) and [desktop-agent](https://www.npmjs.com/package/@agentruntime-labs/desktop-agent) so each clone is usable without the other. Each repeated file starts with a **Repeated doc** callout naming the **canonical** repo/path.
 
 **Source of truth for assembly:** this monorepo’s `docs/` plus `split/*/docs/` overlays. Re-sync with `.\split\assemble-repos.ps1`.
 
