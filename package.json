@@ -1,6 +1,6 @@
 {
   "name": "@agentruntime-labs/desktop-agent",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "type": "module",
   "description": "Real mouse, keyboard, clipboard and window control for Windows: MCP server for Cursor/Claude Desktop plus a shell CLI",
   "bin": {
@@ -47,10 +47,7 @@
     "type": "git",
     "url": "git+https://github.com/agentruntime-io/desktop-agent.git"
   },
-  "homepage": "https://github.com/agentruntime-io/desktop-agent#readme",
-  "bugs": {
-    "url": "https://github.com/agentruntime-io/desktop-agent/issues"
-  },
+  "homepage": "https://www.agentruntime.io/labs/desktop-agent",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",
     "jimp": "^1.6.0",

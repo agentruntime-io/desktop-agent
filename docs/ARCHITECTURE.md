@@ -1,4 +1,4 @@
-> **Repeated doc (repo independence).** Canonical copy: [browser-agent `docs/ARCHITECTURE.md`](https://github.com/agentruntime-io/browser-agent/blob/main/docs/ARCHITECTURE.md). Prefer editing the canonical repo, then `split/assemble-repos.ps1`; or edit both copies deliberately.
+> **Repeated doc (repo independence).** Canonical copy: browser-agent `docs/ARCHITECTURE.md`. Prefer editing the canonical repo, then `split/assemble-repos.ps1`; or edit both copies deliberately.
 
 # Architecture
 

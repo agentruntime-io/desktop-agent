@@ -3,7 +3,7 @@
 Real **mouse, keyboard, clipboard and window control for Windows**, for AI agents and for you. A local MCP server (stdio) plus a shell CLI, built on Win32 `SendInput`. No paid automation dependency.
 
 - Use it from **Cursor, Claude Desktop** or any MCP host, **or from a plain shell** with no MCP host at all.
-- Pair it with **[browser-agent](https://github.com/agentruntime-io/browser-agent)**: browser-agent sees the page (DOM, refs), desktop-agent sends the trusted OS-level click/keys when a page insists on `isTrusted` input, and drives native apps and OS dialogs.
+- Pair it with **[browser-agent](https://www.npmjs.com/package/@agentruntime-labs/browser-agent)**: browser-agent sees the page (DOM, refs), desktop-agent sends the trusted OS-level click/keys when a page insists on `isTrusted` input, and drives native apps and OS dialogs.
 - Licence: **Apache-2.0** ([LICENSE](LICENSE), [NOTICE](NOTICE), [third-party licences](docs/THIRD_PARTY_LICENSES.md)).
 
 > **Safety first.** This moves your **real** cursor and sends **real** keystrokes to whatever window is in front. Read [Safety](#safety) and try it on a scratch window before pointing an agent at your desktop.
@@ -25,11 +25,10 @@ This registers the `desktop-automation` MCP server in Cursor (`~/.cursor/mcp.jso
 
 Options: `--cursor/--no-cursor`, `--claude/--no-claude`, `--read-only` (install without enabling input tools, see Safety). `--port`, `--cursor-port` and `--claude-port` are accepted for compatibility with browser-agent and ignored (there is no socket). Other commands: `uninstall`, `doctor`, `paths`.
 
-**From a clone:**
+**From a source checkout** (for people with access to the repository; most users want the npm install above):
 
 ```powershell
-git clone https://github.com/agentruntime-io/desktop-agent
-cd desktop-agent
+# inside your checkout of the desktop-agent repository
 npm install
 npm run build
 npm link            # puts `desktop-agent` on your PATH
@@ -193,6 +192,8 @@ Layout: `src/` MCP server and Win32 layer (`platform/win32`), `cli/` installer, 
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Dependency licences: [docs/THIRD_PARTY_LICENSES.md](docs/THIRD_PARTY_LICENSES.md).
+
+Privacy policy: https://www.agentruntime.io/legal/desktop-agent-privacy (it makes no network connections; what it can access and what stays on your computer).
 
 ## Skill for Claude
 

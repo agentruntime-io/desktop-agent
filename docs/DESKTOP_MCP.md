@@ -1,6 +1,6 @@
 # Desktop MCP (sibling server)
 
-Win32 stdio MCP: **real** mouse, keyboard, clipboard, screenshots. Repo: [desktop-agent](https://github.com/agentruntime-io/desktop-agent).
+Win32 stdio MCP: **real** mouse, keyboard, clipboard, screenshots. Repo: [desktop-agent](https://www.npmjs.com/package/@agentruntime-labs/desktop-agent).
 
 ## Requirements
 

@@ -1,4 +1,4 @@
-> **Repeated doc (repo independence).** Canonical copy: [browser-agent `docs/REFERENCE_PROJECTS.md`](https://github.com/agentruntime-io/browser-agent/blob/main/docs/REFERENCE_PROJECTS.md). Prefer editing the canonical repo, then `split/assemble-repos.ps1`; or edit both copies deliberately.
+> **Repeated doc (repo independence).** Canonical copy: browser-agent `docs/REFERENCE_PROJECTS.md`. Prefer editing the canonical repo, then `split/assemble-repos.ps1`; or edit both copies deliberately.
 
 # Reference projects (Phase 1 study)
 
