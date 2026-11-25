@@ -2,7 +2,7 @@
 
 This MCP server sends **real OS input** (Win32). It does not see the DOM.
 
-For web automation, use **[browser-agent](https://www.npmjs.com/package/@agentruntime-labs/browser-agent)** for structure, refs, and navigation. When `browser_click_element` fails or the page requires trusted events:
+For web automation, use **[browser-agent](https://www.npmjs.com/package/@agentruntime-labs/browser-agent)** for structure, refs, and navigation. When `browser_click_element` cannot do it (canvas or widget content that ignores synthetic page events, or a native dialog outside the page), use real OS input on your own desktop:
 
 1. `browser_get_element_screen_rect` (browser MCP) → `centerX` / `centerY`
 2. `desktop_probe_click` → `desktop_click` (this MCP)
