@@ -8,7 +8,7 @@
 
 `MCP client → local MCP server → localhost bridge → extension → page → structured reply`
 
-The openai-test-client + session JSONL logs validate multi-step flows (e.g. Google SERP → five bot-detector sites sequentially).
+The openai-test-client + session JSONL logs validate multi-step flows (for example a search, then reading several result pages in turn).
 
 ## Goal (original)
 
@@ -73,6 +73,6 @@ Canonical names and JSON Schemas: [MCP_TOOLS](./MCP_TOOLS.md).
 
 1. Client navigate discipline + depth (done in openai-test-client).  
 2. SERP hub patterns in client skills (done).  
-3. Optional: two-tab SERP workflow; Amazon/captcha human-in-the-loop.
+3. Optional: two-tab SERP workflow; stop and ask the person when a page needs a human step.
 
 See [`openai-test-client/README.md`](openai-test-client/README.md) for client env, skills, and tests.

@@ -3,7 +3,7 @@
 Real **mouse, keyboard, clipboard and window control for Windows**, for AI agents and for you. A local MCP server (stdio) plus a shell CLI, built on Win32 `SendInput`. No paid automation dependency.
 
 - Use it from **Cursor, Claude Desktop** or any MCP host, **or from a plain shell** with no MCP host at all.
-- Pair it with **[browser-agent](https://www.npmjs.com/package/@agentruntime-labs/browser-agent)**: browser-agent sees the page (DOM, refs), desktop-agent sends the trusted OS-level click/keys when a page insists on `isTrusted` input, and drives native apps and OS dialogs.
+- Pair it with **[browser-agent](https://www.npmjs.com/package/@agentruntime-labs/browser-agent)**: browser-agent sees the page (DOM, refs), and desktop-agent adds real OS-level mouse and keyboard input for what a page cannot reach: native app windows, OS dialogs and file pickers, and canvas or widget content that ignores synthetic page events. Meant for testing your own apps and automating your own desktop.
 - Licence: **Apache-2.0** ([LICENSE](LICENSE), [NOTICE](NOTICE), [third-party licences](docs/THIRD_PARTY_LICENSES.md)).
 
 > **Safety first.** This moves your **real** cursor and sends **real** keystrokes to whatever window is in front. Read [Safety](#safety) and try it on a scratch window before pointing an agent at your desktop.

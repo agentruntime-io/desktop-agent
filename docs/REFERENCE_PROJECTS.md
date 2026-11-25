@@ -10,7 +10,7 @@ Use these to **learn patterns and tool semantics**. Prefer **copying ideas** int
 | **[chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp)** | Tool naming/behavior reference. | Puppeteer/debug automation—not your daily-profile trust model. |
 | **[mcp-chrome](https://github.com/hangwin/mcp-chrome)** | Feature inventory (tabs, extraction). | Broad permissions; MAIN-world injection patterns—do not mirror for v0. |
 | **BrowserMCP-class products** | UX/setup benchmarks. | Treat as **opaque** until fully source-audited. |
-| **[OpenChrome](https://github.com/shaun0927/openchrome)** | Optional engineering ideas (structure, retries). | **Not** a foundation if you reject stealth/anti-bot posture. |
+| **[OpenChrome](https://github.com/shaun0927/openchrome)** | Optional engineering ideas (structure, retries). | Not used as a foundation here (different goals). |
 | **[Nanobrowser](https://github.com/nanobrowser/nanobrowser)** | Side panel, task UX, confirmations. | Heavy product surface—not the MCP bridge reference. |
 
 ## Study outputs (checklist)
