@@ -2,7 +2,9 @@
 
 All notable changes to `@agentruntime-labs/desktop-agent`. Versions follow semver; 0.x may change between minors.
 
-## Unreleased
+## 0.3.2 - 2026-11-30
+
+The repository is public from this version. Small hardening and wording; no change to what the tools do.
 
 - Daemon bearer token is now compared in constant time (`cli/daemon.mjs`).
 - Tool descriptions say "real OS input" instead of "trusted input" (`src/main.ts`, `src/tools.ts`); README and `docs/HYBRID.md` describe the browser pairing in plain terms.
