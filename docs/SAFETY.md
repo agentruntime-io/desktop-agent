@@ -1,6 +1,6 @@
 # Safety and threat model
 
-desktop-agent gives an agent the same power you have at the keyboard and mouse. This document lists exactly what it can do, what stops it, and how to test it without risking your own data. Review date: 2026-11-19, version 0.3.0.
+desktop-agent gives an agent the same power you have at the keyboard and mouse. This document lists exactly what it can do, what stops it, and how to test it without risking your own data. Review date: 2026-11-30, version 0.3.2.
 
 ## Assets at risk
 
