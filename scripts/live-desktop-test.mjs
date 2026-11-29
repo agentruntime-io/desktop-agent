@@ -76,10 +76,10 @@ async function connect(args, env) {
 
 const desk = await connect([desktopMain], { DESKTOP_AUTOMATION_ENABLED: '1', DESKTOP_AUTOMATION_HUMAN_LIKE: '0' });
 const br = await connect([browserMain, '--managed'], {
-    BROWSER_AUTOMATION_DRIVER: 'managed',
-    BROWSER_AUTOMATION_HEADED: '1',
-    BROWSER_AUTOMATION_ALLOW_EVAL: '1',
-    BROWSER_AUTOMATION_SESSION_LOG: '0'
+    BROWSER_AGENT_DRIVER: 'managed',
+    BROWSER_AGENT_HEADED: '1',
+    BROWSER_AGENT_ALLOW_EVAL: '1',
+    BROWSER_AGENT_SESSION_LOG: '0'
 });
 const { tools: deskTools } = await desk.client.listTools();
 const d = desk.call;

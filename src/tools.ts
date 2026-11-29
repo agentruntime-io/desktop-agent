@@ -115,7 +115,7 @@ export function registerDesktopTools(
         {
             title: 'Click at screen coordinates',
             description:
-                'Moves the real cursor then performs a real OS click on whatever is at x,y on the VISIBLE desktop (windows can overlap, or the target can be on another virtual desktop). Produces trusted browser input when a web page is focused. ' +
+                'Moves the real cursor then performs a real OS click on whatever is at x,y on the VISIBLE desktop (windows can overlap, or the target can be on another virtual desktop). It is real OS input, so it reaches native apps and OS dialogs as well as web pages. ' +
                 'Do not pass guessed coordinates. Derive x,y from browser_get_element_screen_rect or desktop_resolve_grid_cell; ' +
                 'run desktop_probe_click first to verify cursor placement (screenshot: true), then click.',
             inputSchema: z.object({

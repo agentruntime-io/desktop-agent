@@ -2,7 +2,15 @@
 
 All notable changes to `@agentruntime-labs/desktop-agent`. Versions follow semver; 0.x may change between minors.
 
-## 0.3.1 (unreleased)
+## Unreleased
+
+- Daemon bearer token is now compared in constant time (`cli/daemon.mjs`).
+- Tool descriptions say "real OS input" instead of "trusted input" (`src/main.ts`, `src/tools.ts`); README and `docs/HYBRID.md` describe the browser pairing in plain terms.
+- Added `SECURITY.md` and `CONTRIBUTING.md`; `package.json` gets `bugs`. The publish workflow now runs only for `v*` tags or by hand from `main`, checks the tag against `package.json`, runs the tests first and publishes with npm provenance; actions are pinned to commit SHAs.
+- Removed design notes inherited from browser-agent and the maintainer notes from the repository (they live in the AgentRuntime monorepo).
+- `scripts/live-desktop-test.mjs` uses the `BROWSER_AGENT_*` setting names.
+
+## 0.3.1 - 2026-11-22
 
 Links only; no behaviour change. The README, shipped docs and `package.json` no longer link to the private GitHub repository (404 for users): they link to the npm pages and https://www.agentruntime.io/labs/desktop-agent, and the README links the privacy policy (https://www.agentruntime.io/legal/desktop-agent-privacy).
 
