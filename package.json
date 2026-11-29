@@ -18,6 +18,7 @@
     "LICENSE",
     "NOTICE",
     "CHANGELOG.md",
+    "SECURITY.md",
     "docs/SAFETY.md",
     "docs/MCP_TOOLS.md",
     "docs/HYBRID.md",
@@ -48,6 +49,9 @@
     "url": "git+https://github.com/agentruntime-io/desktop-agent.git"
   },
   "homepage": "https://www.agentruntime.io/labs/desktop-agent",
+  "bugs": {
+    "url": "https://github.com/agentruntime-io/desktop-agent/issues"
+  },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",
     "jimp": "^1.6.0",

@@ -25,7 +25,7 @@ This registers the `desktop-automation` MCP server in Cursor (`~/.cursor/mcp.jso
 
 Options: `--cursor/--no-cursor`, `--claude/--no-claude`, `--read-only` (install without enabling input tools, see Safety). `--port`, `--cursor-port` and `--claude-port` are accepted for compatibility with browser-agent and ignored (there is no socket). Other commands: `uninstall`, `doctor`, `paths`.
 
-**From a source checkout** (for people with access to the repository; most users want the npm install above):
+**From a source checkout** (to hack on it; most users want the npm install above):
 
 ```powershell
 # inside your checkout of the desktop-agent repository
@@ -187,7 +187,7 @@ npm test             # vitest (pure parts: arg parsing, coordinates, keys, guard
 node scripts/live-desktop-test.mjs   # live test: drives your REAL desktop and needs a sibling browser-agent checkout; read docs/SAFETY.md first
 ```
 
-Layout: `src/` MCP server and Win32 layer (`platform/win32`), `cli/` installer, daemon and shell control, `docs/` design notes. [CHANGELOG](CHANGELOG.md), [release process](RELEASE-NPM.md), [alignment with browser-agent](docs/ALIGNMENT.md).
+Layout: `src/` MCP server and Win32 layer (`platform/win32`), `cli/` installer, daemon and shell control, `docs/` reference docs. [CHANGELOG](CHANGELOG.md), [security policy](SECURITY.md), [contributing](CONTRIBUTING.md).
 
 ## Licence
 

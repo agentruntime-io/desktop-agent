@@ -21,7 +21,7 @@ async function main(): Promise<void> {
         { name: 'desktop-automation', version: '0.3.0' },
         {
             instructions:
-                'OS-level mouse, keyboard, and screen control on Windows via Win32 SendInput (real trusted input). ' +
+                'OS-level mouse, keyboard, and screen control on Windows via Win32 SendInput (real OS input). ' +
                 'Requires DESKTOP_AUTOMATION_ENABLED=1 for mutating tools (move, click, drag, type, key, scroll, focus, clipboard). ' +
                 'Optional DESKTOP_AUTOMATION_HUMAN_LIKE=1 for pacing and eased mouse movement. ' +
                 'Call desktop_session_open at the start of a workflow; pass desktopSessionId on related tools. ' +

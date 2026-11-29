@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { randomBytes } from 'node:crypto';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -45,7 +45,9 @@ export async function runDaemon(opts = {}) {
     if (req.method === 'GET' && req.url === '/health') {
       return send(200, { ok: true, pid: process.pid, tools: tools.length });
     }
-    if (req.headers.authorization !== `Bearer ${token}`) {
+    const want = Buffer.from(`Bearer ${token}`);
+    const got = Buffer.from(String(req.headers.authorization ?? ''));
+    if (got.length !== want.length || !timingSafeEqual(got, want)) {
       return send(401, { error: 'unauthorized' });
     }
     if (req.method === 'GET' && req.url === '/tools') {
